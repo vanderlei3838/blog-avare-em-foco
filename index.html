@@ -43,6 +43,7 @@ footer{font:13px Arial;color:#5b657a;text-align:center;padding:22px 14px 34px;li
 <p class="cena" id="cena">Boa noite, Avaré em Foco</p>
 <p class="legenda" id="legenda">Toque em assistir para ver as cenas da manchete com narração.</p></div>
 <button id="assistir" type="button">▶ Assistir com narração</button>
+<audio id="narracao" src="narracao-manchete-ancora.mp3?v=20261229" preload="metadata"></audio>
 <p class="fonte">Conferido em 29/12/2026 · Fonte: <a href="https://empautaavare.com.br/materia/ponto-facultativo-na-quinta-31-veja-o-que-abre-e-fecha-em-avare-no-ano-my65st54" target="_blank" rel="noopener">Em Pauta Avaré — Prefeitura e Semanário Oficial</a></p>
 </section>
 
@@ -89,26 +90,21 @@ footer{font:13px Arial;color:#5b657a;text-align:center;padding:22px 14px 34px;li
 <script>
 (function(){
 var cenas=[
-["Boa noite, Avaré em Foco","Boa noite. Avaré em Foco. Terça-feira, vinte e nove de dezembro de dois mil e vinte e seis."],
-["Quinta, 31: ponto facultativo","A manchete. Quinta-feira, dia trinta e um, tem ponto facultativo em Avaré. Veja o que continua funcionando."],
-["Saúde de urgência segue mantida","Urgência e emergência em saúde, Farmácia Municipal Central, assistência social vinte e quatro horas, limpeza e varrição seguem mantidos."],
-["Feira da Lua: quarta, 30, 17h às 22h30","A Feira da Lua foi antecipada para quarta-feira, dia trinta, das cinco da tarde às dez e meia da noite, na Concha Acústica."],
-["Facilita Avaré termina quarta, 15h30","E atenção. O desconto em dívida municipal, pelo Facilita Avaré, termina na quarta-feira, dia trinta, às três e meia da tarde."],
-["Avaré em Foco","Avaré em Foco. Notícia da cidade conferida na fonte. Boa noite."]
+[0,"Boa noite, Avaré em Foco","Boa noite. Avaré em Foco."],
+[3,"Quinta, 31: ponto facultativo","Quinta-feira, dia 31, tem ponto facultativo em Avaré. Veja o que continua funcionando."],
+[11,"Saúde de urgência segue mantida","Urgência e emergência em saúde, Farmácia Municipal Central, assistência social 24 horas, limpeza e varrição continuam."],
+[22,"Feira da Lua: quarta, 30, 17h às 22h30","A Feira da Lua foi antecipada para quarta, dia 30, das 17h às 22h30, na Concha Acústica."],
+[33,"Avaré em Foco","Informação conferida na fonte. Avaré em Foco. Notícia da cidade, todo dia."]
 ];
-var btn=document.getElementById('assistir'),cena=document.getElementById('cena'),leg=document.getElementById('legenda'),est=document.getElementById('estado');
-var i=0,tocando=false,timer=null;
-function voz(){var vs=speechSynthesis.getVoices().filter(function(v){return (v.lang||'').toLowerCase().indexOf('pt')===0});
-var m=vs.filter(function(v){return /male|mascul|daniel|ricardo|antonio|felipe/i.test(v.name)});return m[0]||vs[0]||null}
-function parar(){tocando=false;clearTimeout(timer);if('speechSynthesis'in window)speechSynthesis.cancel();
-btn.textContent='▶ Assistir com narração';est.textContent='● Jornal Avaré em Foco'}
-function passo(){if(!tocando)return;if(i>=cenas.length){cena.textContent='Boa noite, Avaré em Foco';leg.textContent='Toque em assistir para ver de novo.';parar();return}
-cena.textContent=cenas[i][0];leg.textContent=cenas[i][1];
-if(!('speechSynthesis'in window)){i++;timer=setTimeout(passo,3500);return}
-var u=new SpeechSynthesisUtterance(cenas[i][1]);u.lang='pt-BR';u.pitch=0.72;u.rate=0.88;var v=voz();if(v)u.voice=v;
-u.onend=function(){i++;timer=setTimeout(passo,450)};u.onerror=function(){i++;timer=setTimeout(passo,450)};
-speechSynthesis.speak(u)}
-btn.addEventListener('click',function(){if(tocando){parar();leg.textContent='Narração parada. Toque para assistir de novo.';return}
-tocando=true;i=0;btn.textContent='■ Tocando agora — toque para parar';est.textContent='● Tocando agora';passo()});
+var btn=document.getElementById('assistir'),cena=document.getElementById('cena'),leg=document.getElementById('legenda'),est=document.getElementById('estado'),aud=document.getElementById('narracao');
+function mostrar(t){var atual=cenas[0];for(var k=0;k<cenas.length;k++){if(t>=cenas[k][0])atual=cenas[k]}cena.textContent=atual[1];leg.textContent=atual[2]}
+function parar(){aud.pause();aud.currentTime=0;btn.textContent='▶ Assistir com narração';est.textContent='● Jornal Avaré em Foco'}
+aud.addEventListener('timeupdate',function(){mostrar(aud.currentTime)});
+aud.addEventListener('ended',function(){parar();cena.textContent='Boa noite, Avaré em Foco';leg.textContent='Toque em assistir para ver de novo.'});
+aud.addEventListener('error',function(){est.textContent='● Narração não carregou';leg.textContent='Confira a internet e toque de novo.';btn.textContent='▶ Assistir com narração'});
+btn.addEventListener('click',function(){
+if(!aud.paused){parar();leg.textContent='Narração parada. Toque para assistir de novo.';return}
+aud.currentTime=0;mostrar(0);btn.textContent='■ Tocando agora — toque para parar';est.textContent='● Tocando agora';
+var pr=aud.play();if(pr&&pr.catch)pr.catch(function(){est.textContent='● Toque de novo para ouvir';btn.textContent='▶ Assistir com narração'})});
 })();
 </script></body></html>
